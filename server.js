@@ -19,7 +19,8 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_NAME_LENGTH = 120;
 const MAX_GUESTS = 2000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const LOGIN_MAX_FAILURES = 10;
+const LOGIN_MAX_FAILURES = 8;
+const LOGIN_FAIL_DELAY_MS = 400;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -390,6 +391,8 @@ function crearServidor({ password, dataDir, eventName = 'Jorge Eduardo' } = {}) 
         const cuerpo = await leerCuerpo(req);
         if (typeof cuerpo.password !== 'string' || !igualSegura(cuerpo.password, password)) {
           registrarFallo(ip);
+          // Pequeña espera: encarece probar claves una por una.
+          await new Promise((seguir) => setTimeout(seguir, LOGIN_FAIL_DELAY_MS));
           enviarJson(res, 401, { error: 'Clave incorrecta' });
           return;
         }
@@ -503,8 +506,8 @@ function directorioDatos() {
 
 if (require.main === module) {
   const password = process.env.APP_PASSWORD;
-  if (!password || password.length < 8) {
-    console.error('Falta APP_PASSWORD (minimo 8 caracteres). El servidor no arranca.');
+  if (!password || password.length < 4) {
+    console.error('Falta APP_PASSWORD (minimo 4 caracteres). El servidor no arranca.');
     process.exit(1);
   }
   const dataDir = directorioDatos();

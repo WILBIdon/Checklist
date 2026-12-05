@@ -45,7 +45,7 @@ cp .env.example .env     # pon tu clave en APP_PASSWORD
 node --env-file=.env server.js
 ```
 
-Abre http://localhost:3000. Sin `APP_PASSWORD` el servidor no arranca.
+Abre http://localhost:3000. Sin `APP_PASSWORD` el servidor no arranca (minimo 4 caracteres).
 
 Pruebas de la API (17 casos: sesión, chequeos, persistencia, 500 nombres):
 
@@ -59,7 +59,7 @@ npm test
 ## 4. Desplegar en Railway
 
 1. **New Project** → **Deploy from GitHub repo** → elegir este repositorio.
-2. En **Variables**, crear `APP_PASSWORD` con una frase de 4 palabras.
+2. En **Variables**, crear `APP_PASSWORD` con la clave que usarán los porteros.
    Opcional: `EVENT_NAME` para el nombre que se muestra en la pantalla de clave.
 3. Agregar un **Volume** al servicio con ruta `/data`. Railway define
    `RAILWAY_VOLUME_MOUNT_PATH` y la app guarda ahí `guests.json`.
@@ -74,7 +74,7 @@ Con un volumen, cada redespliegue causa una breve interrupción:
 
 | Variable | Uso |
 |---|---|
-| `APP_PASSWORD` | Clave de acceso. Sin ella el servidor no arranca (mínimo 8 caracteres) |
+| `APP_PASSWORD` | Clave de acceso. Sin ella el servidor no arranca (mínimo 4 caracteres) |
 | `EVENT_NAME` | Nombre que aparece en la pantalla de ingreso (por omisión: Jorge Eduardo) |
 | `PORT` | La asigna Railway |
 | `RAILWAY_VOLUME_MOUNT_PATH` | La asigna Railway al conectar el volumen |
@@ -107,12 +107,14 @@ Modelo de datos (`guests.json` en el volumen):
 
 ## 6. Seguridad y privacidad
 
-- Repositorio **privado**. Nunca subir la lista real ni la clave.
-- `.gitignore` cubre `.env`, `data/` y `node_modules/`.
+- **La lista real y la clave nunca van al repositorio.** La lista de la fiesta
+  vive en `privado/` (ignorado por git) y se carga desde *Administrar lista*;
+  la clave se configura en las variables de Railway.
+- `.gitignore` cubre `.env`, `data/`, `privado/`, `.claude/` y `node_modules/`.
 - Cookie de sesión `HttpOnly`, `SameSite=Strict` y `Secure` cuando la conexión
   es HTTPS (en Railway siempre lo es).
 - La clave se compara en tiempo constante y hay límite de intentos fallidos
-  (10 por IP cada 15 minutos).
+  (8 por IP cada 15 minutos, con espera en cada fallo).
 - Los nombres se muestran como texto, nunca como HTML.
 - El archivo se guarda escribiendo un temporal y renombrando, para que un corte
   no deje datos a medias.
