@@ -1,0 +1,475 @@
+/* Checklist de ingreso - El Gran Gatsby
+   Art déco sobrio, sin fuentes ni imágenes externas. Primero 360 px. */
+
+:root {
+  --fondo: #0b0b0b;
+  --tarjeta: #161616;
+  --oro: #d4af37;
+  --oro-suave: rgba(212, 175, 55, 0.35);
+  --texto: #f5efe0;
+  --verde: #2e9e5b;
+  --rojo: #b3363b;
+  --atenuado: #9a948a;
+  --borde: #242424;
+  --serif: Georgia, "Times New Roman", "Iowan Old Style", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--fondo);
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.1), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(212, 175, 55, 0.035) 0 1px, transparent 1px 14px);
+  color: var(--texto);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+
+.oculto-visual {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------- tipografía */
+
+.titulo {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--oro);
+  text-align: center;
+}
+
+.titulo-chico {
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  text-align: left;
+}
+
+.subtitulo {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--texto);
+}
+
+.etiqueta {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--atenuado);
+}
+
+.ayuda {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--atenuado);
+}
+
+.ayuda strong {
+  color: var(--texto);
+}
+
+/* ---------------------------------------------------------------- adornos */
+
+.linea-oro {
+  height: 1px;
+  margin: 12px 0;
+  background: linear-gradient(90deg, transparent, var(--oro-suave) 15%, var(--oro) 50%, var(--oro-suave) 85%, transparent);
+}
+
+.adorno {
+  position: relative;
+  height: 20px;
+  margin: 18px 0 6px;
+}
+
+.adorno::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--oro) 20%, var(--oro) 80%, transparent);
+}
+
+.adorno::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--fondo);
+  border: 1px solid var(--oro);
+}
+
+.adorno-abajo {
+  margin: 6px 0 18px;
+}
+
+/* ------------------------------------------------------- pantalla y clave */
+
+.pantalla-clave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.marco {
+  width: 100%;
+  max-width: 420px;
+  padding: 26px 20px;
+  background: var(--tarjeta);
+  border: 1px solid var(--oro-suave);
+  outline: 1px solid var(--borde);
+  outline-offset: 5px;
+}
+
+/* ------------------------------------------------------------ formularios */
+
+.campo {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  background: #101010;
+  color: var(--texto);
+  font-family: var(--sans);
+  font-size: 16px; /* 16 px o más: evita el zoom automático en iPhone */
+  border: 1px solid var(--borde);
+  border-radius: 3px;
+  appearance: none;
+}
+
+.campo:focus-visible,
+.btn:focus-visible,
+.filtro:focus-visible,
+.btn-texto:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 2px;
+}
+
+.area {
+  min-height: 220px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn-oro {
+  background: var(--oro);
+  color: #16120a;
+  border: 1px solid var(--oro);
+}
+
+.btn-borde {
+  background: transparent;
+  color: var(--oro);
+  border: 1px solid var(--oro-suave);
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.btn-texto {
+  padding: 8px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: var(--atenuado);
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------- mensajes */
+
+.mensaje {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--texto);
+}
+
+.mensaje-error {
+  color: #ff9ea1;
+}
+
+.mensaje-ok {
+  color: #8fe0ad;
+}
+
+.vacio {
+  margin: 28px 8px;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--atenuado);
+}
+
+.aviso-conexion {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--rojo);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------- cabecera */
+
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 10px 14px 12px;
+  background: rgba(11, 11, 11, 0.97);
+  border-bottom: 1px solid var(--borde);
+}
+
+.cabecera-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cabecera .linea-oro {
+  margin: 8px 0 10px;
+}
+
+.contadores {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.contadores li {
+  flex: 1;
+  padding: 7px 4px;
+  text-align: center;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 3px;
+}
+
+.contador-numero {
+  display: block;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.1;
+  color: var(--oro);
+}
+
+.contador-numero.ingreso {
+  color: var(--rojo);
+}
+
+.contador-numero.pendiente {
+  color: var(--verde);
+}
+
+.contador-rotulo {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--atenuado);
+}
+
+.filtros {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.filtro {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 4px;
+  background: transparent;
+  color: var(--atenuado);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--borde);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.filtro.activo {
+  color: #16120a;
+  background: var(--oro);
+  border-color: var(--oro);
+}
+
+/* ---------------------------------------------------------------- lista */
+
+.contenido {
+  padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--verde);
+  border-radius: 3px;
+}
+
+.fila[hidden] {
+  display: none;
+}
+
+.fila-datos {
+  flex: 1;
+  min-width: 0;
+}
+
+.nombre {
+  display: block;
+  font-size: 17px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.estado {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--verde);
+}
+
+.fila-boton {
+  flex: 0 0 auto;
+  min-width: 104px;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: transparent;
+  color: var(--texto);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--oro-suave);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.fila-boton[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fila.ingreso {
+  background: #1b1011;
+  border-color: #3a1e20;
+  border-left-color: var(--rojo);
+}
+
+.fila.ingreso .nombre {
+  color: var(--atenuado);
+}
+
+.fila.ingreso .estado {
+  color: var(--rojo);
+  font-weight: 600;
+}
+
+.fila.ingreso .fila-boton {
+  min-width: 92px;
+  color: var(--atenuado);
+  border-color: var(--borde);
+}
+
+.pie {
+  margin-top: 18px;
+}
+
+/* --------------------------------------------------------- más espacio */
+
+@media (min-width: 560px) {
+  .contenido,
+  .cabecera {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .titulo-chico {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fila {
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+  }
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B0B0B" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Checklist de ingreso</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <p id="aviso-conexion" class="aviso-conexion" role="status" hidden>
+      Sin conexión. Los chequeos no se están guardando.
+    </p>
+
+    <!-- ------------------------------------------------------- Ingreso -->
+    <main id="pantalla-clave" class="pantalla pantalla-clave">
+      <div class="marco">
+        <div class="adorno" aria-hidden="true"></div>
+        <h1 class="titulo">El Gran Gatsby</h1>
+        <p class="subtitulo">Graduación de <span id="nombre-evento">Jorge Eduardo</span></p>
+        <div class="adorno adorno-abajo" aria-hidden="true"></div>
+
+        <form id="form-clave" novalidate>
+          <label class="etiqueta" for="clave">Clave de acceso</label>
+          <input
+            id="clave"
+            name="clave"
+            class="campo"
+            type="password"
+            autocomplete="current-password"
+            enterkeyhint="go"
+            required
+          />
+          <button id="btn-entrar" class="btn btn-oro" type="submit">Entrar</button>
+          <p id="error-clave" class="mensaje mensaje-error" role="alert" hidden></p>
+        </form>
+      </div>
+    </main>
+
+    <!-- --------------------------------------------------------- Lista -->
+    <div id="pantalla-lista" class="pantalla" hidden>
+      <header class="cabecera">
+        <div class="cabecera-fila">
+          <h1 class="titulo titulo-chico">Checklist de ingreso</h1>
+          <button id="btn-salir" class="btn-texto" type="button">Salir</button>
+        </div>
+        <div class="linea-oro" aria-hidden="true"></div>
+
+        <ul class="contadores" aria-label="Resumen">
+          <li><span class="contador-numero" id="c-total">0</span><span class="contador-rotulo">Total</span></li>
+          <li><span class="contador-numero ingreso" id="c-ingresados">0</span><span class="contador-rotulo">Ingresaron</span></li>
+          <li><span class="contador-numero pendiente" id="c-pendientes">0</span><span class="contador-rotulo">Faltan</span></li>
+        </ul>
+
+        <label class="oculto-visual" for="buscador">Buscar invitado</label>
+        <input
+          id="buscador"
+          class="campo campo-buscar"
+          type="search"
+          inputmode="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          placeholder="Buscar nombre…"
+        />
+
+        <div class="filtros" role="group" aria-label="Filtros">
+          <button class="filtro activo" type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button class="filtro" type="button" data-filtro="pendientes" aria-pressed="false">Faltan</button>
+          <button class="filtro" type="button" data-filtro="ingresados" aria-pressed="false">Ingresaron</button>
+        </div>
+      </header>
+
+      <main class="contenido">
+        <p id="mensaje-lista" class="mensaje" role="status" hidden></p>
+        <ul id="lista" class="lista"></ul>
+        <p id="sin-resultados" class="vacio" hidden>No está en la lista</p>
+        <p id="lista-vacia" class="vacio" hidden>
+          Todavía no hay invitados. Entra a <strong>Administrar lista</strong> y pega los nombres.
+        </p>
+
+        <footer class="pie">
+          <div class="linea-oro" aria-hidden="true"></div>
+          <button id="btn-admin" class="btn btn-borde" type="button">Administrar lista</button>
+        </footer>
+      </main>
+    </div>
+
+    <!-- --------------------------------------------- Administrar lista -->
+    <div id="pantalla-admin" class="pantalla" hidden>
+      <header class="cabecera">
+        <div class="cabecera-fila">
+          <h1 class="titulo titulo-chico">Administrar lista</h1>
+          <button id="btn-volver" class="btn-texto" type="button">Volver</button>
+        </div>
+        <div class="linea-oro" aria-hidden="true"></div>
+      </header>
+
+      <main class="contenido">
+        <p class="ayuda">
+          Pega un nombre por línea. Esta lista <strong>reemplaza</strong> la actual; los chequeos de
+          los nombres que se mantengan no se pierden.
+        </p>
+        <label class="oculto-visual" for="nombres">Nombres, uno por línea</label>
+        <textarea id="nombres" class="campo area" rows="12" spellcheck="false" placeholder="Ana María Pérez
+Carlos Restrepo
+Juan Pérez (primo)"></textarea>
+        <button id="btn-guardar" class="btn btn-oro" type="button">Guardar lista</button>
+        <p id="mensaje-admin" class="mensaje" role="status" hidden></p>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

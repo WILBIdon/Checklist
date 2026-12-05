@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "checklist",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "unset NODE_USE_SYSTEM_CA; APP_PASSWORD=\"${APP_PASSWORD:-cambia-esta-clave-local}\" DATA_DIR=./data exec node server.js"
+      ],
+      "port": 3000
+    }
+  ]
+}
