@@ -51,7 +51,7 @@ async function sesionConLista(servidor, nombres) {
   const respuesta = await pedir(servidor, '/api/guests', {
     method: 'PUT',
     cookie,
-    body: JSON.stringify({ text: nombres.join('\n') })
+    body: JSON.stringify({ text: nombres.join('\n'), password: CLAVE })
   });
   return { cookie, datos: await respuesta.json() };
 }
@@ -204,11 +204,74 @@ test('deshacer devuelve el invitado a pendiente', async () => {
     await pedir(servidor, `/api/guests/${id}/check`, { method: 'POST', cookie });
 
     const deshecho = await (
-      await pedir(servidor, `/api/guests/${id}/uncheck`, { method: 'POST', cookie })
+      await pedir(servidor, `/api/guests/${id}/uncheck`, {
+        method: 'POST',
+        cookie,
+        body: JSON.stringify({ password: CLAVE })
+      })
     ).json();
     assert.equal(deshecho.guest.checkedAt, null);
     assert.equal(deshecho.ingresados, 0);
     assert.equal(deshecho.pendientes, 1);
+  } finally {
+    await apagar(servidor);
+  }
+});
+
+test('deshacer sin la clave no cambia nada, aunque la sesión esté abierta', async () => {
+  const servidor = await arrancar(carpetaTemporal());
+  try {
+    const { cookie, datos } = await sesionConLista(servidor, ['Ana Pérez']);
+    const id = datos.guests[0].id;
+    await pedir(servidor, `/api/guests/${id}/check`, { method: 'POST', cookie });
+
+    const sinClave = await pedir(servidor, `/api/guests/${id}/uncheck`, { method: 'POST', cookie });
+    assert.equal(sinClave.status, 403);
+
+    const equivocada = await pedir(servidor, `/api/guests/${id}/uncheck`, {
+      method: 'POST',
+      cookie,
+      body: JSON.stringify({ password: 'otra-clave' })
+    });
+    assert.equal(equivocada.status, 403);
+
+    const lista = await (await pedir(servidor, '/api/guests', { cookie })).json();
+    assert.equal(lista.ingresados, 1, 'el ingreso debe seguir marcado');
+  } finally {
+    await apagar(servidor);
+  }
+});
+
+test('reemplazar la lista sin la clave no la toca', async () => {
+  const servidor = await arrancar(carpetaTemporal());
+  try {
+    const { cookie } = await sesionConLista(servidor, ['Ana Pérez', 'Luis Mejía']);
+
+    const sinClave = await pedir(servidor, '/api/guests', {
+      method: 'PUT',
+      cookie,
+      body: JSON.stringify({ text: 'Intruso Entro Aqui' })
+    });
+    assert.equal(sinClave.status, 403);
+
+    const lista = await (await pedir(servidor, '/api/guests', { cookie })).json();
+    assert.equal(lista.total, 2);
+    assert.equal(lista.guests.some((g) => g.name === 'Intruso Entro Aqui'), false);
+  } finally {
+    await apagar(servidor);
+  }
+});
+
+test('chequear no pide la clave: es un solo toque', async () => {
+  const servidor = await arrancar(carpetaTemporal());
+  try {
+    const { cookie, datos } = await sesionConLista(servidor, ['Ana Pérez']);
+    const respuesta = await pedir(servidor, `/api/guests/${datos.guests[0].id}/check`, {
+      method: 'POST',
+      cookie
+    });
+    assert.equal(respuesta.status, 200);
+    assert.equal((await respuesta.json()).ingresados, 1);
   } finally {
     await apagar(servidor);
   }
@@ -239,7 +302,7 @@ test('volver a cargar la lista conserva los chequeos y los id de los nombres que
       await pedir(servidor, '/api/guests', {
         method: 'PUT',
         cookie,
-        body: JSON.stringify({ text: 'Ana Pérez\nSofía Arango' })
+        body: JSON.stringify({ text: 'Ana Pérez\nSofía Arango', password: CLAVE })
       })
     ).json();
 

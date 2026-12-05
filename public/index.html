@@ -111,6 +111,27 @@ Juan Pérez (primo)"></textarea>
       </main>
     </div>
 
+    <!-- ------------------------------------- Confirmar con la clave -->
+    <div id="capa-clave" class="capa" hidden>
+      <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+        <h2 id="dialogo-titulo" class="dialogo-titulo">Confirma con la clave</h2>
+        <p id="dialogo-detalle" class="dialogo-detalle"></p>
+        <label class="oculto-visual" for="clave-confirmar">Clave</label>
+        <input
+          id="clave-confirmar"
+          class="campo"
+          type="password"
+          autocomplete="current-password"
+          enterkeyhint="done"
+        />
+        <p id="dialogo-error" class="mensaje mensaje-error" role="alert" hidden></p>
+        <div class="dialogo-botones">
+          <button id="dialogo-cancelar" class="btn btn-borde" type="button">Cancelar</button>
+          <button id="dialogo-aceptar" class="btn btn-oro" type="button">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
     <script src="app.js"></script>
   </body>
 </html>

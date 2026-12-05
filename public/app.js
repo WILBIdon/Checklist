@@ -90,6 +90,51 @@
     return respuesta;
   }
 
+  // ------------------------------------------- confirmar con la clave
+
+  const capaClave = el('capa-clave');
+  const campoConfirmar = el('clave-confirmar');
+  const dialogoDetalle = el('dialogo-detalle');
+  const dialogoError = el('dialogo-error');
+
+  let resolverClave = null;
+
+  /** Muestra el cuadro y devuelve la clave escrita, o null si cancelan. */
+  function pedirClave(detalle) {
+    dialogoDetalle.textContent = detalle;
+    campoConfirmar.value = '';
+    aviso(dialogoError, '');
+    capaClave.hidden = false;
+    campoConfirmar.focus();
+    return new Promise((resolver) => {
+      resolverClave = resolver;
+    });
+  }
+
+  function cerrarClave(valor) {
+    capaClave.hidden = true;
+    campoConfirmar.value = '';
+    const resolver = resolverClave;
+    resolverClave = null;
+    if (resolver) resolver(valor);
+  }
+
+  el('dialogo-cancelar').addEventListener('click', () => cerrarClave(null));
+  el('dialogo-aceptar').addEventListener('click', () => {
+    if (campoConfirmar.value === '') {
+      aviso(dialogoError, 'Escribe la clave.', 'mensaje-error');
+      return;
+    }
+    cerrarClave(campoConfirmar.value);
+  });
+  campoConfirmar.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') el('dialogo-aceptar').click();
+    if (evento.key === 'Escape') cerrarClave(null);
+  });
+  capaClave.addEventListener('click', (evento) => {
+    if (evento.target === capaClave) cerrarClave(null);
+  });
+
   // ----------------------------------------------------------------- lista
 
   function crearFila(invitado) {
@@ -238,7 +283,11 @@
     if (!invitado || estado.ocupados.has(invitado.id)) return;
 
     const deshacer = Boolean(invitado.checkedAt);
-    if (deshacer && !window.confirm('¿Deshacer el ingreso de ' + invitado.name + '?')) return;
+    let clave = null;
+    if (deshacer) {
+      clave = await pedirClave('Vas a deshacer el ingreso de ' + invitado.name + '.');
+      if (clave === null) return;
+    }
 
     estado.ocupados.add(invitado.id);
     pintarFila(registro, invitado);
@@ -246,10 +295,18 @@
 
     try {
       const ruta = '/api/guests/' + encodeURIComponent(invitado.id) + (deshacer ? '/uncheck' : '/check');
-      const respuesta = await pedir(ruta, { method: 'POST' });
+      const respuesta = await pedir(ruta, {
+        method: 'POST',
+        body: deshacer ? JSON.stringify({ password: clave }) : undefined
+      });
 
       if (respuesta.status === 401) {
         volverAClave('La sesión expiró. Entra otra vez.');
+        return;
+      }
+      if (respuesta.status === 403 || respuesta.status === 429) {
+        const datos = await respuesta.json().catch(() => ({}));
+        aviso(mensajeLista, datos.error || 'Clave incorrecta.', 'mensaje-error');
         return;
       }
       if (!respuesta.ok) {
@@ -414,12 +471,13 @@
       aviso(mensajeAdmin, 'Pega al menos un nombre.', 'mensaje-error');
       return;
     }
-    const confirmacion =
-      'Esto reemplaza la lista actual por ' +
-      cuantos +
-      (cuantos === 1 ? ' nombre' : ' nombres') +
-      '. Los chequeos de los nombres que se mantengan no se pierden. ¿Continuar?';
-    if (!window.confirm(confirmacion)) return;
+    const clave = await pedirClave(
+      'Vas a reemplazar la lista por ' +
+        cuantos +
+        (cuantos === 1 ? ' nombre' : ' nombres') +
+        '. Los chequeos de los nombres que se mantengan no se pierden.'
+    );
+    if (clave === null) return;
 
     const boton = el('btn-guardar');
     boton.disabled = true;
@@ -428,7 +486,7 @@
     try {
       const respuesta = await pedir('/api/guests', {
         method: 'PUT',
-        body: JSON.stringify({ text: texto })
+        body: JSON.stringify({ text: texto, password: clave })
       });
 
       if (respuesta.status === 401) {

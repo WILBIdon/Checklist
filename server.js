@@ -351,6 +351,14 @@ function crearServidor({ password, dataDir, eventName = 'Jorge Eduardo' } = {}) 
     return sesionValida(cookies[SESSION_COOKIE], password);
   }
 
+  /**
+   * Las acciones delicadas (deshacer un ingreso, reemplazar la lista) exigen
+   * la clave otra vez, aunque la sesion siga abierta.
+   */
+  function claveConfirmada(cuerpo) {
+    return typeof cuerpo.password === 'string' && igualSegura(cuerpo.password, password);
+  }
+
   function cuerpoLista() {
     const resumen = almacen.resumen();
     return {
@@ -439,6 +447,16 @@ function crearServidor({ password, dataDir, eventName = 'Jorge Eduardo' } = {}) 
 
         if (ruta === '/api/guests' && metodo === 'PUT') {
           const cuerpo = await leerCuerpo(req);
+          const ip = ipCliente(req);
+          if (bloqueado(ip)) {
+            enviarJson(res, 429, { error: 'Demasiados intentos. Espera unos minutos.' });
+            return;
+          }
+          if (!claveConfirmada(cuerpo)) {
+            registrarFallo(ip);
+            enviarJson(res, 403, { error: 'Clave incorrecta. La lista no se tocó.' });
+            return;
+          }
           const entrada = Array.isArray(cuerpo.names)
             ? cuerpo.names
             : typeof cuerpo.text === 'string'
@@ -456,6 +474,22 @@ function crearServidor({ password, dataDir, eventName = 'Jorge Eduardo' } = {}) 
         const chequeo = /^\/api\/guests\/([^/]+)\/(check|uncheck)$/.exec(ruta);
         if (chequeo && metodo === 'POST') {
           const id = decodeURIComponent(chequeo[1]);
+
+          // Chequear es un toque; deshacer pide la clave otra vez.
+          if (chequeo[2] === 'uncheck') {
+            const cuerpo = await leerCuerpo(req);
+            const ip = ipCliente(req);
+            if (bloqueado(ip)) {
+              enviarJson(res, 429, { error: 'Demasiados intentos. Espera unos minutos.' });
+              return;
+            }
+            if (!claveConfirmada(cuerpo)) {
+              registrarFallo(ip);
+              enviarJson(res, 403, { error: 'Clave incorrecta. El ingreso sigue marcado.' });
+              return;
+            }
+          }
+
           const resultado =
             chequeo[2] === 'check' ? await almacen.chequear(id) : await almacen.deshacer(id);
           if (!resultado) {
