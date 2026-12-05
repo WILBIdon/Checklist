@@ -270,7 +270,7 @@
       if (datos.alreadyChecked) {
         aviso(
           mensajeLista,
-          invitado.name + ' ya había ingresado a las ' + hora(datos.guest.checkedAt) + '.',
+          invitado.name + ' ya había ingresado a las ' + hora(datos.guest.checkedAt),
           'mensaje-error'
         );
       } else if (!deshacer) {
@@ -447,7 +447,11 @@
 
       const partes = [datos.total + (datos.total === 1 ? ' nombre guardado' : ' nombres guardados')];
       if (datos.duplicados > 0) {
-        partes.push(datos.duplicados + (datos.duplicados === 1 ? ' repetido' : ' repetidos') + ' se guardaron una sola vez');
+        partes.push(
+          datos.duplicados === 1
+            ? '1 repetido se guardó una sola vez'
+            : datos.duplicados + ' repetidos se guardaron una sola vez'
+        );
       }
       if (datos.conservados > 0) {
         partes.push(datos.conservados + ' con chequeo conservado');

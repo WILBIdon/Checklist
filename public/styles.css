@@ -19,6 +19,11 @@
   box-sizing: border-box;
 }
 
+/* El atributo hidden manda sobre cualquier display de estas reglas. */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -339,7 +344,7 @@ body {
 
 .filtro {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 4px;
   background: transparent;
   color: var(--atenuado);
